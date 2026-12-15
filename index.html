@@ -8,11 +8,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: https://everyayah.com; connect-src 'self' https://everyayah.com https://*.supabase.co wss://*.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <meta name="theme-color" content="#073D32">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-  <script type="module" crossorigin src="./assets/index-DfSVXw0Y.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-C5Pm9SSw.css">
+  <script type="module" crossorigin src="./assets/index-DEjnmqKX.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CVAF4w8l.css">
 </head>
 <body>
 
@@ -190,13 +191,17 @@
     <p class="tag" style="margin-top:8px;line-height:1.7">تُحسب المواقيت فلكياً بمكتبة adhan المفتوحة المصدر. قد تختلف دقيقة أو دقيقتين عن التقويم الرسمي لبلدك؛ ويُعتمد التقويم الرسمي عند الاختلاف، ولا سيما عشاء رمضان.</p>
     <div class="sec card" id="qibla"><h2>اتجاه القبلة</h2>
       <div class="qib" style="margin-top:12px">
-        <div class="dial"><div class="fix"></div><div class="rose" id="rose"><svg viewBox="0 0 200 200" aria-hidden="true">
-          <g font-family="Inter,sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="var(--mute)"><text x="100" y="22" fill="#B3261E">N</text><text x="182" y="105">E</text><text x="100" y="190">S</text><text x="18" y="105">W</text></g>
-          <g stroke="var(--line)" stroke-width="1"><path d="M100 30v8M100 162v8M30 100h8M162 100h8"/></g>
-          <g id="needle"><path d="M100 100 L94 48 L100 30 L106 48Z" fill="var(--gold)" stroke="var(--goldk)"/><rect x="92" y="18" width="16" height="12" rx="2" fill="#111" stroke="var(--gold)"/></g>
-          <circle cx="100" cy="100" r="5" fill="var(--ink)"/></svg></div></div>
-        <div><div style="font-size:42px;font-weight:700;font-family:Inter,sans-serif" id="qDeg"></div><div class="tag" id="qTxt" style="line-height:1.7"></div>
-          <button class="btn" id="qCompass" style="margin-top:12px">تشغيل البوصلة</button></div>
+        <div class="dial" id="dial"><div class="fix" aria-hidden="true"></div><div class="rose" id="rose"><svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs><radialGradient id="qGrad" cx="50%" cy="32%" r="75%"><stop offset="0" stop-color="#1E6A56"/><stop offset=".55" stop-color="#0B4337"/><stop offset="1" stop-color="#05291F"/></radialGradient></defs>
+          <circle cx="100" cy="100" r="97" fill="url(#qGrad)" stroke="#C5A46D" stroke-width="1.6"/>
+          <g fill="none" stroke="#D4AF6A" stroke-opacity=".16" stroke-width="1"><rect x="55" y="55" width="90" height="90"/><rect x="55" y="55" width="90" height="90" transform="rotate(45 100 100)"/><circle cx="100" cy="100" r="62"/></g>
+          <g id="qTicks"></g>
+          <g id="needle"><path d="M100 4 L105.5 14 H94.5Z" fill="#E8C77F"/><line x1="100" y1="94" x2="100" y2="62" stroke="#D4AF6A" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="1 4.5"/>
+            <g class="kaaba"><rect x="90" y="38" width="20" height="20" rx="1.6" fill="#0E0E0C" stroke="#D4AF6A" stroke-width="1.3"/><rect x="90" y="43.5" width="20" height="3.4" fill="#D4AF6A"/></g></g>
+          <circle cx="100" cy="100" r="4.5" fill="#D4AF6A"/><circle cx="100" cy="100" r="1.6" fill="#05291F"/></svg></div></div>
+        <div class="qread"><div class="qdeg" id="qDeg"></div><div class="qturn" id="qTurn" hidden></div><div class="tag" id="qTxt" style="line-height:1.7" aria-live="polite"></div>
+          <div class="qcal" id="qCal" hidden>دقّة البوصلة ضعيفة: حرّك الجوال في الهواء على شكل الرقم ٨ عدة مرات، وأبعده عن المعادن والمغناطيس.</div>
+          <button class="btn" id="qCompass" style="margin-top:12px" aria-pressed="false">تشغيل البوصلة</button></div>
       </div>
     </div>
     <div class="sec"><h2>مواقيت الأيام القادمة</h2><div class="scroll"><table class="ptab" id="prTab"></table></div></div>
@@ -215,7 +220,7 @@
 <section class="view" id="v-account">
   <div class="wrap">
     <h1 style="font-size:32px">حسابي</h1>
-    <div class="tag">بياناتك محفوظة على هذا الجهاز فقط. المزامنة بين الأجهزة في مرحلة لاحقة.</div>
+    <div class="tag" id="aTag">بياناتك محفوظة على هذا الجهاز. سجّل الدخول في «المزامنة بين الأجهزة» لتنتقل معك إلى أجهزتك الأخرى.</div>
     <div class="hstat">
       <div><b id="aPages">٠</b><small>صفحة قرأتها</small></div>
       <div><b id="aDays">٠</b><small>يوم قراءة</small></div>
