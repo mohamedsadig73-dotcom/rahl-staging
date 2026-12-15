@@ -1,0 +1,21 @@
+// Rahl service worker (template: VERSION and CORE are filled in by the build)
+// - app shell: network-first for page navigations (a deploy shows on the next open), cache fallback offline
+// - static data (Quran text, font, libraries): cache-first, precached with cache:'reload' so a stale HTTP cache is never frozen in
+// - tafsir: cached on first use
+// - recitations: served from the audio cache when the user downloaded the surah
+const VERSION="1.1.0-a2fd9818d8"; // replaced at build time (vite.config.ts)
+const NAMES=["rahlstg-shell-","rahlstg-data-v1","rahlstg-audio-v1"]; // [shell prefix, data cache, audio cache] — filled in by the build per environment
+const SHELL=NAMES[0]+VERSION, DATA=NAMES[1], AUDIO=NAMES[2];
+const CORE=["./","assets/amiri-arabic-400-normal-C_1DQziU.woff","assets/amiri-arabic-400-normal-D0NIBXga.woff2","assets/amiri-arabic-700-normal-D8FrblyB.woff2","assets/amiri-arabic-700-normal-dUd6sHq-.woff","assets/amiri-latin-400-normal-Bv6IM0kz.woff","assets/amiri-latin-400-normal-Czk41Rjn.woff2","assets/amiri-latin-700-normal-BH9dHmOv.woff","assets/amiri-latin-700-normal-DIjoEGk6.woff2","assets/ibm-plex-sans-arabic-arabic-400-normal-CyU-ddYS.woff2","assets/ibm-plex-sans-arabic-arabic-400-normal-EA1o-u_Q.woff","assets/ibm-plex-sans-arabic-arabic-500-normal-C4MQITzh.woff2","assets/ibm-plex-sans-arabic-arabic-500-normal-DPXcppbm.woff","assets/ibm-plex-sans-arabic-arabic-600-normal-0pRdybE_.woff2","assets/ibm-plex-sans-arabic-arabic-600-normal-MJZ0liF5.woff","assets/ibm-plex-sans-arabic-arabic-700-normal-9rXc6cUL.woff","assets/ibm-plex-sans-arabic-arabic-700-normal-DrtBj6UE.woff2","assets/ibm-plex-sans-arabic-latin-400-normal-Bo5KPYvw.woff2","assets/ibm-plex-sans-arabic-latin-400-normal-CFZh1unN.woff","assets/ibm-plex-sans-arabic-latin-600-normal-Dk5eISD_.woff","assets/ibm-plex-sans-arabic-latin-600-normal-KrqB56Mw.woff2","assets/index-CS0z29QS.css","assets/index-D8WBZbYu.js","assets/inter-latin-400-normal-C38fXH4l.woff2","assets/inter-latin-400-normal-CyCys3Eg.woff","assets/inter-latin-600-normal-CiBQ2DWP.woff","assets/inter-latin-600-normal-LgqL8muc.woff2","hafs.ttf","icon-192.png","icon-512.png","imla.json","index.html","lib/591.supabase.js","lib/adhan.min.js","lib/supabase.min.js","manifest.json","quran.json"]; // replaced at build time with every built file except tafsir
+self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>(NAMES[0]==='rahl-shell-'?(k.startsWith('rahl-shell-')||k.startsWith('noor-shell')):k.startsWith(NAMES[0]))&&k!==SHELL).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+const put=(cache,req,res)=>{if(res&&res.ok)caches.open(cache).then(c=>c.put(req,res)).catch(()=>{});};
+self.addEventListener('fetch',e=>{
+  const req=e.request,u=new URL(req.url);
+  if(u.hostname==='everyayah.com'){e.respondWith(caches.open(AUDIO).then(c=>c.match(req.url)).then(r=>r||fetch(req)));return}
+  if(req.method!=='GET')return;
+  if(req.mode==='navigate'){e.respondWith(fetch(req).then(r=>{put(SHELL,'index.html',r.clone());return r}).catch(()=>caches.match('index.html',{ignoreSearch:true})));return}
+  if(u.origin===location.origin&&u.pathname.includes('/t/')){e.respondWith(caches.open(DATA).then(async c=>{const hit=await c.match(req);if(hit)return hit;const r=await fetch(req);if(r.ok)c.put(req,r.clone());return r}));return}
+  if(u.origin===location.origin){e.respondWith(caches.match(req,{ignoreSearch:true}).then(hit=>hit||fetch(req).then(r=>{put(SHELL,req,r.clone());return r})));return}
+  if(u.hostname.endsWith('gstatic.com')||u.hostname.endsWith('googleapis.com')){e.respondWith(caches.match(req).then(hit=>hit||fetch(req).then(r=>{put(SHELL,req,r.clone());return r})))}
+});
